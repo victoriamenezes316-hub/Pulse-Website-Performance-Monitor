@@ -1,7 +1,15 @@
 # Pulse — Website Performance Monitor
 
 Pulse is a responsive monitoring dashboard that records HTTP checks, tracks response latency and distinguishes individual failed checks from ongoing incidents. The same frontend supports a private Node.js/SQLite development server and a Cloudflare Workers/D1 deployment.
+### Dashboard Preview
 
+**Dark Mode**
+
+![Dark Mode](screenshots/dark-mode.png)
+
+**Light Mode**
+
+![Light Mode](screenshots/light-mode.png)
 ## Features
 
 - Multi-website monitoring, custom intervals, rename, pause, resume and remove
