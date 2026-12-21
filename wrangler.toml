@@ -1,0 +1,17 @@
+name = "pulse-monitor"
+main = "src/worker.ts"
+compatibility_date = "2026-01-01"
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+[triggers]
+crons = ["* * * * *"]
+[vars]
+# Comma-separated exact trusted public HTTPS URLs. Replace with your own endpoints.
+ALLOWED_URLS = "https://example.com/"
+[[d1_databases]]
+binding = "DB"
+database_name = "pulse"
+database_id = "REPLACE_WITH_D1_ID"
+migrations_dir = "migrations"

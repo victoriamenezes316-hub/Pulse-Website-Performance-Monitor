@@ -1,0 +1,25 @@
+PULSE — VERSÃO FINAL
+
+1. Fecha o servidor antigo no terminal (Ctrl+C).
+2. Faz uma cópia da pasta antiga e do ficheiro pulse.db para não perderes o histórico.
+3. Extrai este ZIP para uma pasta nova. Se quiseres manter os dados que já tinhas,
+   copia o teu pulse.db antigo para dentro da nova pasta, com o servidor parado.
+4. Abre a nova pasta no VS Code (File > Open Folder).
+5. No terminal, escreve:
+       node local.ts
+6. Abre http://127.0.0.1:8787 no navegador.
+7. Testa os alertas e a secção Incident history. O histórico de incidentes começa
+   quando esta versão recebe novos resultados, não é reconstruído a partir dos antigos.
+
+TESTES
+Abre um segundo terminal na pasta do projeto e escreve:
+       npm.cmd test
+Não precisas de instalar dependências para executar o projeto local nem os testes.
+
+PUBLICAÇÃO
+README.md é a documentação em inglês para o GitHub.
+DEPLOY.md contém os passos para criar a D1, configurar o Wrangler,
+adicionar uma palavra-passe secreta e publicar na tua conta Cloudflare.
+A versão online tem a sua própria base de dados e monitoriza a cada 1 ou 5 minutos.
+O URL online só vai existir depois de fazeres o deploy.
+Nunca publiques o ficheiro pulse.db nem palavras-passe.
