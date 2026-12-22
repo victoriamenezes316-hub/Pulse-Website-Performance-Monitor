@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pulse — Performance monitor</title>
 <style>
@@ -882,7 +882,7 @@ async function showWebsites() {
             interval.id = 'manage-interval-' + site.id;
             intervalLabel.htmlFor = interval.id;
             intervalLabel.textContent = 'Monitoring interval';
-            for (const seconds of config.intervals) interval.add(new Option(intervalLabel(seconds),String(seconds)));
+            for (const seconds of [30,60,300]) interval.add(new Option(seconds===30?'30 seconds':seconds===60?'1 minute':'5 minutes',String(seconds)));
             interval.value = String(site.interval_seconds || 30);
             intervalField.append(intervalLabel, interval);
             config.append(nameField, intervalField);
