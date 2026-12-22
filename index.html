@@ -1,0 +1,1036 @@
+﻿<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse — Performance monitor</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0d16;--side:#10121e;--panel:#141724;--line:#262b3c;--fg:#f2f3fc;--muted:#929bb3;--green:#43dcb1;--red:#ff7f94;--blue:#a39aff;--shadow:0 12px 35px #03040a40}
+.light{color-scheme:light;--bg:#f4f5fb;--side:#fff;--panel:#fff;--line:#dfe3ef;--fg:#171c32;--muted:#59657d;--green:#08775e;--red:#bd3152;--blue:#5846ce;--shadow:0 10px 24px #19254209}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:18px}body{margin:0;color:var(--fg);background:var(--bg);font:14px system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}a{color:inherit;text-decoration:none}
+button,select{cursor:pointer;background:var(--panel);color:var(--fg);border:1px solid var(--line);font:600 12px system-ui;padding:10px 13px;border-radius:8px}button:hover,select:hover{border-color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}
+.sidebar{position:fixed;inset:0 auto 0 0;width:222px;display:flex;flex-direction:column;background:var(--side);border-right:1px solid var(--line);padding:28px 17px 20px;z-index:2}
+.brand{font-size:24px;letter-spacing:-1px;font-weight:780;display:flex;align-items:center;gap:12px;padding:0 8px 39px}.logo{background:#7866f5;color:white;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;font-size:23px;box-shadow:0 4px 18px #7965ff55}.sidebar .brand{font-size:25px;letter-spacing:-1px;font-weight:780;color:var(--fg);padding:0 8px 34px;margin-bottom:0}.nav-label{font-size:10px;color:var(--muted);letter-spacing:1.5px;font-weight:750;margin:0 12px 10px}.sidebar a{display:flex;gap:11px;align-items:center;color:var(--muted);padding:12px;border-radius:8px;font-size:13px;font-weight:600;margin-bottom:4px}.sidebar a:hover,.sidebar a.active{background:#8272ff20;color:var(--blue)}.navicon{width:20px;text-align:center;font-size:17px}.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding:18px 8px 0}.sidebottom p{margin:4px 0 14px}.mode{font:650 10px system-ui;letter-spacing:.6px;color:var(--blue);background:#8c78ff20;border:1px solid #8c78ff40;padding:6px 9px;border-radius:5px;display:inline-block}#theme{width:100%;text-align:left}
+.shell{margin-left:222px}header{height:67px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px}.crumb{color:var(--muted);font-size:13px}.crumb b{color:var(--fg);font-weight:550;margin-left:10px}
+main{max-width:1450px;margin:auto;padding:28px 32px 0}.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.actions{justify-content:flex-end;gap:8px}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1.3px;margin:0 0 5px}h2{font-size:15px;letter-spacing:-.25px;margin:0;font-weight:700}p,small,th,footer{font-size:12px;color:var(--muted)}p{margin:0}.hero{padding-bottom:20px}.host-sub{display:flex;align-items:center;gap:7px;overflow-wrap:anywhere}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--blue)}#save{background:#8272f7;border-color:#8272f7;color:white}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+article,section{background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);min-width:0}article{padding:18px 18px 15px;overflow:hidden;position:relative}section{padding:20px;margin-top:16px}.metric-top{display:flex;align-items:center;justify-content:space-between;gap:5px}.metric-icon{display:grid;place-items:center;font-size:16px;color:var(--blue);background:#8876ff18;width:32px;height:32px;border-radius:9px}.metric-icon.green{color:var(--green);background:#42dcb11b}.metric-icon.pink{color:var(--red);background:#ff7f941b}strong{font-size:clamp(22px,2.4vw,32px);display:block;letter-spacing:-1px;margin:9px 0 6px;line-height:1.1}.metric-caption{display:block;font-size:11px;line-height:1.4}.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(245px,1fr);gap:16px}.chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.chart-head p{margin-top:5px}#chart{width:100%;height:230px;display:block;touch-action:pan-y;margin-top:13px}#reading{font:11px monospace;color:var(--blue);background:#8073f51a;padding:6px 8px;border-radius:5px}.bad,#error{color:var(--red)}.ok{color:var(--green)}#error:not(:empty){border:1px solid var(--red);padding:10px;border-radius:8px;margin-bottom:14px}.ring{--percent:0%;width:143px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--green) var(--percent),var(--red) 0%);display:grid;place-items:center;margin:15px auto 16px;box-shadow:0 0 24px #49dfb30c}.ring-core{width:119px;aspect-ratio:1;border-radius:50%;background:var(--panel);display:grid;place-content:center;text-align:center}.ring-core strong{font-size:26px;margin:0}.ring-core small{font-size:10px}.split{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.split b{font-size:14px}#bars{display:flex;height:25px;gap:3px;margin:16px 0 8px}i{flex:1;background:var(--green);border-radius:3px}i.bad{background:var(--red)}i:hover{opacity:.65}.health-header{margin-top:8px}table{border-collapse:collapse;width:100%;font-size:13px;margin-top:12px}th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}th{background:var(--bg);font-weight:600}td:last-child,th:last-child{text-align:right}td:nth-child(2){font-weight:600}tbody tr:hover{background:#8c78ff0a}footer{padding:20px 0 32px;font-size:11px}#more{margin-top:14px}#error:empty,#empty:empty{display:none}
+@media(min-width:1450px){main{padding-top:36px}.grid{gap:16px}article{padding:22px}#chart{height:270px}}
+@media(max-width:1050px){.sidebar{width:175px}.shell{margin-left:175px}.layout{grid-template-columns:1fr}#availability{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center}#availability h2{grid-column:1/-1}.ring{margin:0 auto}main,header{padding-left:22px;padding-right:22px}}
+@media(max-width:760px){.sidebar{position:static;width:auto;padding:12px 14px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;border-right:0;border-bottom:1px solid var(--line);gap:8px}.brand{padding:0;font-size:21px}.logo{width:31px;height:31px}.sidebar .brand{padding:0;font-size:21px}.sidebar .nav-label,.sidebar nav,.sidebottom p{display:none}.sidebottom{border:0;padding:0;margin:0;display:flex;gap:6px;align-items:center}#theme{font-size:11px;width:auto}.shell{margin:0}header{display:none}main{padding:20px 14px 0}.grid{grid-template-columns:1fr 1fr;gap:9px}.hero{gap:13px}article{padding:13px}section{padding:15px}.actions{justify-content:flex-start}.metric-icon{width:26px;height:26px}#chart{height:190px}th,td{font-size:11px;padding:11px 5px}.layout{gap:0}.ring{width:115px}.ring-core{width:95px}.ring-core strong{font-size:22px}.mode{font-size:9px}}
+
+/* Two complementary palettes: tinted cards in dark mode, deep colors in light mode. */
+:root{
+ --bg:#0e1020;--side:#151729;--panel:#191d31;--line:#30354d;--fg:#f3f5ff;--muted:#aab3cf;
+ --green:#77e9b5;--red:#ff91ad;--blue:#b9a7ff;--shadow:0 12px 28px #06071135;
+ --card-shadow:0 10px 24px #06071140;--control:#222740;--accent-button:#7254da;
+ --hover:#b9a7ff0c;--row-alt:#a59ce80a;--button-text:white;
+}
+.light{
+ color-scheme:light;--bg:#edf0f7;--side:#f8f9fd;--panel:#ffffff;--line:#dce1ed;--fg:#1a2037;--muted:#58627b;
+ --green:#08774f;--red:#b52250;--blue:#6346c5;--shadow:0 7px 22px #202f5710;
+ --card-shadow:0 8px 19px #26325e22;--control:#fff;--accent-button:#6643ca;
+ --hover:#6346c509;--row-alt:#525b9310;--button-text:white;
+}
+body{background:var(--bg);transition:background .22s ease,color .22s ease}
+.sidebar{background:var(--side)}
+header{background:var(--side)}
+.sidebar a.active{background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue)}
+#theme{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;border-color:var(--line)}
+button,select{background:var(--control);border-color:var(--line);color:var(--fg)}
+#save{background:var(--accent-button);border-color:var(--accent-button);color:var(--button-text)}
+#save:hover{filter:brightness(1.1)}
+.grid article{
+ --card-ink:#102218;--card-label:#254536;--card-from:#c9f8df;--card-to:#83e8b3;--card-detail:#13633f;--card-ring:#286f4c;
+ isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:145px;
+ padding:19px 19px 17px;border:none;border-radius:16px;
+ background:linear-gradient(125deg,var(--card-from),var(--card-to));color:var(--card-ink);
+ box-shadow:var(--card-shadow);transition:background .22s ease,transform .15s ease;
+}
+.grid article:nth-child(2){--card-ink:#0e253d;--card-label:#1d4564;--card-from:#d6eeff;--card-to:#8bcbfa;--card-detail:#1b5b95;--card-ring:#2c75af}
+.grid article:nth-child(3){--card-ink:#291d4d;--card-label:#4a3970;--card-from:#e8dfff;--card-to:#c4aaff;--card-detail:#614298;--card-ring:#825bc7}
+.grid article:nth-child(4){--card-ink:#44250d;--card-label:#664218;--card-from:#ffe9ca;--card-to:#ffc17e;--card-detail:#8a4815;--card-ring:#ba681f}
+.light .grid article:nth-child(1){--card-ink:#f4fff8;--card-label:#ccebdc;--card-from:#124936;--card-to:#087653;--card-detail:#b2f3d0;--card-ring:#b2f3d0}
+.light .grid article:nth-child(2){--card-ink:#f1f8ff;--card-label:#d1e5ff;--card-from:#183a6a;--card-to:#225d99;--card-detail:#c1e1ff;--card-ring:#b8dafa}
+.light .grid article:nth-child(3){--card-ink:#fdf8ff;--card-label:#e5d7ff;--card-from:#382165;--card-to:#663fa4;--card-detail:#e0cfff;--card-ring:#dfccff}
+.light .grid article:nth-child(4){--card-ink:#fff9f1;--card-label:#ffe3c3;--card-from:#76371b;--card-to:#a85220;--card-detail:#ffe1b3;--card-ring:#ffcf93}
+.grid article:first-child[data-health="failed"]{--card-ink:#4e1327;--card-label:#6c2940;--card-from:#ffdce6;--card-to:#ffa4ba;--card-detail:#7b2540;--card-ring:#a9385c}
+.light .grid article:first-child[data-health="failed"]{--card-ink:#fff1f6;--card-label:#ffcfdd;--card-from:#671b36;--card-to:#a42d52;--card-detail:#ffd4e3;--card-ring:#ffc3d5}
+.grid article::before,.grid article::after{content:"";position:absolute;z-index:-1;pointer-events:none;border:1px solid var(--card-ring);opacity:.16;border-radius:50%;width:155px;height:155px;right:-77px;bottom:-80px}
+.grid article::after{width:205px;height:205px;right:-102px;bottom:-105px}
+.grid article strong{color:var(--card-ink);font-size:clamp(25px,2.7vw,35px);letter-spacing:-1.3px;margin:9px 0 7px}
+.grid article small{color:var(--card-label);font-weight:620;font-size:12px}
+.grid article .metric-caption{color:var(--card-detail);font-size:11px;font-weight:600;line-height:1.45}
+.grid article .metric-icon{color:var(--card-ink);background:color-mix(in srgb,var(--card-ink) 12%,transparent);border:1px solid color-mix(in srgb,var(--card-ink) 13%,transparent);border-radius:11px;flex-shrink:0;width:36px;height:36px}
+section{background:var(--panel);border-color:var(--line);border-radius:16px}
+section h2{color:var(--fg)}
+#performance{border-top:3px solid var(--blue)}#availability{border-top:3px solid var(--green)}
+#history{border-top:3px solid color-mix(in srgb,var(--blue) 45%,var(--line))}
+#history tbody tr:nth-child(even){background:var(--row-alt)}
+#history tbody tr:hover{background:var(--hover)}
+#history td.ok{color:var(--green)}#history td.bad{color:var(--red)}
+.ring-core{background:var(--panel)}
+#reading{background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue)}
+@media(max-width:760px){.grid article{min-height:126px;padding:13px 12px}.grid article strong{font-size:25px}.grid article small{font-size:11px}.grid article .metric-caption{font-size:10px}.grid article .metric-icon{width:28px;height:28px;font-size:14px}}
+@media(max-width:380px){.grid article strong{font-size:22px}.grid article .metric-icon{width:24px;height:24px}.sidebar{padding:10px}.sidebottom{gap:4px}#theme{padding:8px}.mode{padding:5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body,.grid article{transition:none}}
+#addWebsite {
+    background: #a6f1c8;
+    color: #12452e;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#addWebsite:hover {
+    background: #7de3ac;
+    transform: translateY(-2px);
+}
+#websiteModal {
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 28px;
+    width: 440px;
+    max-width: 90%;
+    box-shadow: var(--shadow);
+}
+
+#websiteModal::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(5px);
+}
+
+#websiteForm {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#websiteForm input {
+    background: var(--control);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 14px;
+    width: 100%;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+#websiteForm button[type="submit"] {
+    background: #a6f1c8;
+    color: #12452e;
+    border: none;
+}
+.website-dropdown {
+    position: relative;
+    width: 280px;
+    max-width: 100%;
+    margin-bottom: 24px;
+}
+
+.website-dropdown [hidden] {
+    display: none !important;
+}
+
+#websiteDropdownButton {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 15px;
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: 0.2s ease;
+    text-align: left;
+}
+
+#websiteDropdownButton:hover {
+    border-color: #9b87f5;
+}
+
+.website-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(139, 108, 255, 0.18);
+    color: #a78bfa;
+    font-size: 23px;
+    flex-shrink: 0;
+}
+
+.website-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.website-info strong {
+    font-size: 14px;
+}
+
+.website-info small {
+    font-size: 11px;
+    opacity: 0.65;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.website-arrow {
+    color: #a78bfa;
+    font-size: 20px;
+    transition: transform 0.2s ease;
+}
+
+#websiteDropdownButton[aria-expanded="true"] .website-arrow {
+    transform: rotate(180deg);
+}
+
+#websiteDropdownMenu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 6px;
+    box-shadow: var(--shadow);
+    max-height: 320px;
+    overflow-y: auto;
+    animation: dropdownAppear 0.18s ease;
+}
+
+.website-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+    text-align: left;
+}
+
+.website-option:hover,
+.website-option:focus-visible {
+    background: rgba(139, 108, 255, 0.12);
+}
+
+.website-option.selected {
+    background: rgba(139, 108, 255, 0.20);
+}
+
+.website-check {
+    color: #a78bfa;
+    font-size: 16px;
+}
+
+@keyframes dropdownAppear {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.site-pair {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.site-pair .website-dropdown {
+  width: 120px;
+  margin: 0;
+}
+#addWebsite, #websiteDropdownButton {
+  width: 120px;
+  height: 38px;
+  padding: 0 9px;
+  border-radius: 8px;
+  font: 600 12px system-ui;
+  white-space: nowrap;
+}
+#websiteDropdownButton {
+  gap: 5px;
+  background: var(--control);
+  border: 1px solid var(--blue);
+}
+#websiteDropdownButton .website-icon,
+#selectedWebsiteUrl { display: none; }
+.website-info strong {
+  margin: 0;
+  letter-spacing: normal;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#selectedWebsiteName { font: inherit; }
+.website-arrow { color: var(--blue); font-size: 15px; }
+#websiteDropdownMenu {
+  left: auto;
+  right: 0;
+  width: 248px;
+}
+#manageWebsites {
+    background: var(--panel);
+    color: var(--fg);
+    border: 1px solid var(--line);
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+#manageWebsites:hover {
+    background: rgba(139, 108, 255, 0.18);
+    border-color: #9075ea;
+}
+
+.site-pair {flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+#manageModal{width:680px;max-width:calc(100% - 28px);max-height:85vh;overflow:auto;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:var(--shadow)}
+#manageModal::backdrop{background:#0009;backdrop-filter:blur(5px)}
+.manage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.manage-head h2{font-size:20px}
+#manageList{display:grid;gap:10px;margin:18px 0}
+.manage-item{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:grid;gap:10px}
+.manage-item strong{font-size:14px;letter-spacing:0;margin:0}
+.manage-url{overflow-wrap:anywhere;display:block;margin:4px 0}
+.manage-status{font-size:11px;font-weight:650;color:var(--green)}
+.manage-status.paused{color:var(--muted)}
+.manage-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.manage-tools input{min-width:100px;flex:1;padding:9px 10px;background:var(--control);color:var(--fg);border:1px solid var(--line);border-radius:8px;font:inherit}
+.manage-tools button{padding:8px 10px}
+.manage-tools .remove{color:var(--red)}
+#manageMessage{min-height:16px;color:var(--muted)}
+#refresh[aria-busy="true"]{opacity:.75;cursor:progress}
+@media(max-width:760px){.site-pair{justify-content:flex-start}.manage-tools input{flex-basis:100%}}
+
+.interval-field{display:flex;flex-direction:column;gap:6px;min-width:120px}
+.interval-field label{font-size:11px;color:var(--muted);font-weight:600}
+.interval-field select{width:100%;padding:9px 10px}
+#websiteForm select{width:100%;padding:13px;font-size:14px}
+.manage-config{display:grid;grid-template-columns:1fr minmax(120px, .55fr);gap:10px;align-items:end}
+.manage-config label{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-bottom:6px}
+.manage-config input{width:100%;min-width:0;padding:9px 10px;background:var(--control);color:var(--fg);border:1px solid var(--line);border-radius:8px;font:inherit}
+@media(max-width:480px){.manage-config{grid-template-columns:1fr}.manage-tools{justify-content:flex-start}}
+
+#alertPanel{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--red);background:var(--panel);border-radius:11px;margin:0 0 16px}
+#alertPanel[hidden]{display:none}
+#alertPanel .alertMark{background:#ff7f9420;color:var(--red);border-radius:9px;min-width:34px;height:34px;display:grid;place-items:center;font-size:19px}
+#alertPanel .alertCopy{flex:1;min-width:0;overflow-wrap:anywhere}
+#alertPanel b{color:var(--red);display:block;margin-bottom:3px}
+#alertPanel a{color:var(--blue);font-size:12px;font-weight:650}
+#incidentHistory{border-top:2px solid var(--red)}
+#incidentHistory .table-wrap{overflow-x:auto}
+#incidentHistory table{min-width:510px}
+#incidentHistory td:first-child{white-space:nowrap}
+#incidentHistory .state-chip{display:inline-block;padding:5px 8px;border-radius:20px;font-size:11px;background:#88888816}
+#incidentHistory .state-chip.bad{background:#ff7f941a}
+#incidentHistory .state-chip.ok{background:#43dcb11b}
+#incidentEmpty{padding:12px 0}
+#notificationInfo:not(:empty){margin-top:7px}
+@media(max-width:480px){#alertPanel{flex-wrap:wrap}#incidentHistory .row{align-items:flex-start}}
+</style>
+<aside class="sidebar"><a class="brand" href="#overview"><span class="logo">∿</span><span>pulse<span style="color:var(--blue)">.</span></span></a>
+<nav aria-label="Dashboard"><div class="nav-label">WORKSPACE</div>
+<a class="active" href="#overview"><span class="navicon">▦</span>Overview</a>
+<a href="#performance"><span class="navicon">⌁</span>Performance</a>
+<a href="#availability"><span class="navicon">◉</span>Availability</a>
+<a href="#incidentHistory" id="incidentLink"><span class="navicon">⚑</span>Incidents <span id="alertCount"></span></a>
+<a href="#history" id="incidents"><span class="navicon">!</span>Failed checks</a>
+<a href="#history" id="all-history"><span class="navicon">≡</span>Check history</a></nav>
+<div class="sidebottom"><span id="mode" class="mode"></span><p>Simulated HTTP monitor · no real requests</p><button id="theme">☀ &nbsp; Light mode</button></div></aside>
+<div class="shell"><header><span class="crumb">Workspace <b> / &nbsp; Interactive demo</b></span><small id="updated">Waiting for readings</small></header>
+<main id="overview"><div class="row hero"><div><h1>Performance overview</h1><p class="host-sub"><span class="dot"></span><span id="host">Connecting… (simulated data)</span></p></div>
+    
+<div class="actions"><select id="count" aria-label="Sample size"><option value="12">Last 12 checks</option><option value="60" selected>Last 60 checks</option><option value="288">Last 288 checks</option></select><button id="refresh">↻ &nbsp; Refresh</button><button id="save">↓ &nbsp; Export CSV</button><button id="manageWebsites" type="button">⚙ Manage Websites</button><button id="addWebsite">+ Add Website</button></div></div>
+<div class="website-dropdown">
+
+    <select id="websiteSelector" hidden>
+        <option value="">Local Server</option>
+    </select>
+
+    <button id="websiteDropdownButton"
+            type="button"
+            aria-expanded="false"
+            aria-controls="websiteDropdownMenu">
+
+        <span class="website-icon">◎</span>
+
+        <span class="website-info">
+            <strong id="selectedWebsiteName">Local Server</strong>
+            <small id="selectedWebsiteUrl">127.0.0.1:8787</small>
+        </span>
+
+        <span class="website-arrow">⌄</span>
+
+    </button>
+
+    <div id="websiteDropdownMenu" hidden></div>
+
+</div>
+<p role="alert" id="error"></p>
+<div id="alertPanel" role="status" hidden><span class="alertMark">⚑</span><div class="alertCopy"><b id="alertTitle"></b><p id="alertDetails"></p></div><a href="#incidentHistory">View incidents</a></div>
+<div class="grid"><article><div class="metric-top"><small>Current status</small><span class="metric-icon green">◉</span></div><strong id="state">—</strong><small class="metric-caption" id="statusdetail">Latest HTTP check</small></article>
+<article><div class="metric-top"><small>Success rate</small><span class="metric-icon green">↑</span></div><strong id="rate">—</strong><small class="metric-caption" id="sampledetail">Selected sample</small></article>
+<article><div class="metric-top"><small>Median latency</small><span class="metric-icon">⌁</span></div><strong id="median">—</strong><small class="metric-caption">Successful requests</small></article>
+<article><div class="metric-top"><small>P95 latency</small><span class="metric-icon pink">◷</span></div><strong id="p95">—</strong><small class="metric-caption">95th percentile</small></article></div>
+<div class="layout"><section id="performance"><div class="chart-head"><div><h2>Response time</h2><p>Successful requests · ms</p></div><span id="reading" aria-live="polite"></span></div>
+<svg id="chart" tabindex="0" role="slider" aria-label="Inspect checks" aria-valuemin="1"></svg>
+<small>Hover or use arrow keys to explore readings.</small></section>
+<section id="availability"><h2>Request outcomes</h2><div class="ring" id="ring"><div class="ring-core"><strong id="ringtext">—</strong><small>Success rate</small></div></div><div><div class="split"><small><span class="ok">●</span> Successful</small><b id="successes">—</b></div><div class="split"><small><span class="bad">●</span> Failed</small><b id="failures">—</b></div></div></section></div>
+<section><div class="row"><h2>Availability timeline</h2><small id="total"></small></div><div id="bars"></div><div class="row"><small id="oldest">Oldest</small><small><span class="ok">●</span> Success &nbsp; <span class="bad">●</span> Failure</small><small id="newest">Latest</small></div></section>
+<section id="incidentHistory"><div class="row"><div><h2>Incident history</h2><p>Recorded outages for this website</p></div><button id="enableNotifications" type="button">Enable desktop alerts</button></div>
+<p id="notificationInfo" role="status"></p>
+<div class="table-wrap"><table><thead><tr><th>Started</th><th>Status</th><th>Last failure</th><th>Duration*</th><th>Failed checks</th></tr></thead><tbody id="incidentList"></tbody></table></div>
+<p id="incidentEmpty">No recorded incidents yet.</p><small>*Observed time from first failed check to recovery or monitoring stop.</small>
+</section>
+<section id="history"><div class="row"><h2>Check history</h2><select id="filter" aria-label="Filter history"><option value="all">All checks</option><option value="bad">Failures only</option><option value="ok">Successes only</option></select></div>
+<table><thead><tr><th>Local time</th><th>Status</th><th>HTTP</th><th>Duration</th></tr></thead><tbody id="list"></tbody></table>
+<p id="empty"></p><button id="more">Show more</button></section>
+<footer>Up to 288 recorded checks. Missed intervals are unknown. Latency excludes failed requests.</footer></main></div>
+<dialog id="websiteModal">
+    <form id="websiteForm">
+        <h2>Add new website</h2>
+        <p>Configure a website for simulated monitoring. No requests are sent to the website.</p>
+
+        <label for="websiteName">Website name</label>
+        <input type="text" id="websiteName"
+               placeholder="My online store" required>
+
+        <label for="websiteUrl">Website URL</label>
+        <input type="url" id="websiteUrl"
+               placeholder="https://example.com" required>
+
+        <label for="websiteInterval">Monitoring interval</label>
+        <select id="websiteInterval">
+            <option value="30">Every 30 seconds</option>
+            <option value="60">Every 1 minute</option>
+            <option value="300">Every 5 minutes</option>
+        </select>
+        <div class="modal-actions">
+            <button type="button" id="cancelWebsite">
+                Cancel
+            </button>
+            <button type="submit">
+                Add Website
+            </button>
+        </div>
+    </form>
+</dialog>
+
+
+<dialog id="manageModal" aria-labelledby="manageTitle">
+  <div class="manage-head"><h2 id="manageTitle">Manage Websites</h2><button id="closeManage" type="button" aria-label="Close">✕</button></div>
+  <p>Rename, pause or remove a registered website.</p>
+  <div id="manageList"></div>
+  <p id="manageMessage" role="status"></p>
+  <div class="modal-actions"><button id="doneManage" type="button">Done</button></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id)
+const demo=true
+const ok=r=>r.status>=200&&r.status<300
+const clock=r=>new Date(r.ts).toLocaleTimeString('en-GB')
+// Standalone simulated API: never contacts the supplied URL.
+const storageKey='pulse-demo-v2';
+const validIntervals=[30,60,300];
+function closeIncident(site,ts,reason){
+ const i=site.incidents.find(i=>i.ended_at===null);
+ if(i){i.ended_at=Math.max(i.started_at,ts);i.end_reason=reason}
+}
+function record(site,ts,status,ms){
+ site.rows.unshift({ts,status,ms});
+ site.rows=site.rows.slice(0,288);
+ if(status>=200&&status<300){closeIncident(site,ts,'recovered');return}
+ let i=site.incidents.find(i=>i.ended_at===null);
+ if(!i){i={id:site.id+'-'+ts,target:site.url,started_at:ts,ended_at:null,last_status:status,failed_checks:0};site.incidents.unshift(i)}
+ i.last_status=status;i.failed_checks++;site.incidents=site.incidents.slice(0,100);
+}
+function makeSite(name,url,interval,id){
+ return {id,name,url,active:1,interval_seconds:interval,rows:[],incidents:[]};
+}
+function seed(){
+ const site=makeSite('Example Store','https://store.example/',30,1);
+ const now=Date.now();
+ for(let i=59;i>=0;i--)record(site,now-i*30000,[13,14,39].includes(i)?503:200,Math.round(115+29*Math.sin(i*.47)+17*Math.cos(i*3)));
+ return [site];
+}
+let demoSites;
+try{demoSites=JSON.parse(localStorage.getItem(storageKey));if(!Array.isArray(demoSites)||!demoSites.every(s=>Array.isArray(s.rows)&&Array.isArray(s.incidents)))demoSites=seed()}catch{demoSites=seed()}
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify(demoSites))}catch{}}
+function tick(site,force=false){
+ const now=Date.now();if(!site.active||(!force&&site.rows.length&&now-site.rows[0].ts<site.interval_seconds*1000))return false;
+ const ts=Math.max(now,(site.rows[0]?.ts||0)+1);
+ record(site,ts,Math.random()<.08?503:200,Math.round(90+Math.random()*180));persist();return true;
+}
+async function demoFetch(path,options={}){
+ const u=new URL(path,'https://pulse-demo.example/'), method=options.method||'GET';
+ const body=options.body?JSON.parse(options.body):{};
+ const reply=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
+ const fail=(error,status=400)=>reply({error},status);
+ const target=u.searchParams.get('target'), selected=demoSites.find(s=>s.url===target);
+ const validName=n=>typeof n==='string'&&n.trim().length>0&&n.trim().length<=120;
+ if(u.pathname==='/api/config')return reply({mode:'demo',intervals:validIntervals,defaultTarget:null});
+ if(u.pathname==='/api/websites'){
+  if(method==='GET')return reply(demoSites.map(({rows,incidents,...s})=>s));
+  if(method==='POST'){
+   let url;try{url=new URL(body.url);if(!['http:','https:'].includes(url.protocol)||url.username||url.password)throw Error();url.hash=''}catch{return fail('Enter a valid HTTP or HTTPS URL.')}
+   if(!validName(body.name)||!validIntervals.includes(body.interval_seconds))return fail('Invalid name or interval.');
+   if(demoSites.some(s=>s.url===url.href))return fail('Website already exists.',409);
+   if(demoSites.length>=10)return fail('Demo limit: 10 websites.',409);
+   const id=Math.max(Date.now(),...demoSites.map(s=>s.id+1));
+   const site=makeSite(body.name.trim(),url.href,body.interval_seconds,id);
+   demoSites.push(site);tick(site,true);persist();return reply({success:true,id,url:site.url},201);
+  }
+ }
+ const match=/^\/api\/websites\/(\d+)$/.exec(u.pathname);
+ if(match){
+  const site=demoSites.find(s=>s.id===Number(match[1]));if(!site)return fail('Website not found.',404);
+  if(method==='DELETE'){demoSites=demoSites.filter(s=>s!==site);persist();return reply({success:true})}
+  if(method==='PATCH'){
+   const name=body.name??site.name, interval=body.interval_seconds??site.interval_seconds, active=body.active??site.active;
+   if(!validName(name)||!validIntervals.includes(interval)||![0,1].includes(active))return fail('Invalid settings.');
+   const wasActive=site.active;site.name=name.trim();site.interval_seconds=interval;site.active=active;
+   if(wasActive&&!active)closeIncident(site,Date.now(),'paused');
+   if(!wasActive&&active)tick(site,true);
+   persist();return reply({success:true});
+  }
+ }
+ if(u.pathname==='/api/incidents')return reply({incidents:selected?.incidents||[],alerts:demoSites.flatMap(s=>s.incidents.filter(i=>i.ended_at===null).map(i=>({...i,name:s.name})))});
+ if(u.pathname==='/api'||u.pathname==='/api/refresh'){
+  if(u.pathname==='/api/refresh'){if(!selected?.active)return fail('Select an active website.',409);tick(selected,true)}
+  return reply(selected?{name:selected.name,interval:selected.interval_seconds,active:selected.active,rows:selected.rows}:{name:'No website selected',interval:30,active:0,rows:[]});
+ }
+ return fail('Not found.',404);
+}
+persist();
+let data,rows=[],limit=6,index=0
+let refreshing=false, loadSequence=0
+let config={mode:'demo',intervals:[30,60,300],defaultTarget:null,defaultName:'Local Server'}
+function intervalLabel(n){return n===30?'30 seconds':n===60?'1 minute':'5 minutes'}
+async function configure(){
+ try{
+  config=await requestJSON('/api/config')
+  $('websiteInterval').replaceChildren(...config.intervals.map(n=>new Option('Every '+intervalLabel(n),String(n))))
+ }catch(e){$('error').textContent=e.message}
+}
+
+function historyTable(){
+ const filtered=rows.filter(r=>$('filter').value==='all'||ok(r)===($('filter').value==='ok')).reverse()
+ $('list').replaceChildren()
+ for(const r of filtered.slice(0,limit)){
+  const tr=$('list').insertRow()
+  for(const s of [clock(r),ok(r)?'Success':'Failed',r.status||'—',r.ms+' ms']) tr.insertCell().textContent=s
+  tr.cells[1].className=ok(r)?'ok':'bad'
+  tr.title=new Date(r.ts).toLocaleString()
+ }
+ $('more').hidden=filtered.length<=limit
+ $('empty').textContent=filtered.length?'':'No matching checks in this sample.'
+}
+function chart(){
+ if(!rows.length)return
+ const svg=$('chart'),w=svg.clientWidth,h=svg.clientHeight,n=rows.length
+ const max=Math.ceil(Math.max(1,...rows.filter(ok).map(r=>r.ms))/4)*4
+ const x=i=>n===1?w/2:44+i*(w-52)/(n-1)
+ const y=r=>h-28-r.ms/max*(h-42)
+ const ns='http://www.w3.org/2000/svg'
+ function draw(tag,attrs,label){
+  const node=document.createElementNS(ns,tag)
+  for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v)
+  if(label!==undefined)node.textContent=label
+  svg.append(node)
+ }
+ svg.replaceChildren()
+ const text={fill:'var(--muted)','font-size':11}
+ for(let j=0;j<=4;j++){
+  const level=max*j/4,pos=y({ms:level})
+  draw('line',{x1:44,x2:w-8,y1:pos,y2:pos,stroke:'var(--line)'})
+  draw('text',{...text,x:36,y:pos+4,'text-anchor':'end'},level)
+ }
+ const ticks=Math.min(w<440?3:6,n)
+ for(let t=0;t<ticks;t++){
+  const i=Math.round(t*(n-1)/Math.max(ticks-1,1))
+  draw('text',{...text,x:x(i),y:h-5,'text-anchor':t===ticks-1?'end':'middle'},clock(rows[i]).slice(0,5)+(data.interval<60?clock(rows[i]).slice(5):''))
+ }
+ let d='',segment=[]
+ const defs=document.createElementNS(ns,'defs')
+ defs.innerHTML='<linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#8875ff" stop-opacity=".34"/><stop offset="100%" stop-color="#8875ff" stop-opacity=".01"/></linearGradient>'
+ svg.append(defs)
+ function fillSegment(){
+  if(!segment.length)return
+  const path='M'+x(segment[0])+' '+(h-28)+segment.map(i=>'L'+x(i)+' '+y(rows[i])).join('')+'L'+x(segment.at(-1))+' '+(h-28)+'Z'
+  draw('path',{d:path,fill:'url(#area)'})
+  segment=[]
+ }
+ rows.forEach((r,i)=>{if(ok(r))segment.push(i);else fillSegment()});fillSegment()
+ rows.forEach((r,i)=>{
+  if(!ok(r))return
+  d+=(i&&ok(rows[i-1])?'L':'M')+x(i)+' '+y(r)
+  draw('circle',{cx:x(i),cy:y(r),r:n>80?0.9:1.7,fill:'var(--blue)'})
+ })
+ draw('path',{d,fill:'none',stroke:'var(--blue)','stroke-width':2,'stroke-linejoin':'round'})
+ const r=rows[index]
+ draw('line',{x1:x(index),x2:x(index),y1:5,y2:h-28,stroke:'var(--muted)','stroke-dasharray':'4 4'})
+ draw('circle',{cx:x(index),cy:ok(r)?y(r):h-28,r:5,fill:ok(r)?'var(--blue)':'var(--red)',stroke:'var(--fg)','stroke-width':2})
+ $('reading').textContent=clock(r)+' · '+(r.status?'HTTP '+r.status:'No response')+' · '+r.ms+' ms'
+ svg.setAttribute('aria-valuenow',index+1)
+ svg.setAttribute('aria-valuemax',n)
+ svg.setAttribute('aria-valuetext',$('reading').textContent)
+}
+function render(){
+ if(!data)return
+ rows=data.rows.slice(0,+$('count').value).reverse()
+ const n=rows.length
+ $('host').textContent=data.name
+ $('mode').textContent=demo?'DEMO · SIMULATED · '+(data.active===0?'PAUSED':intervalLabel(data.interval)):data.active===0?'PAUSED':'EVERY '+(data.interval>=60?data.interval/60+' min':data.interval+'s')
+ $('save').disabled=!n
+ $('refresh').disabled=refreshing || data.active===0
+ $('ring').style.background=n?'':'var(--line)'
+ if(!n)$('ring').style.setProperty('--percent','0%')
+ if(!n){
+  delete $('state').closest('article').dataset.health
+  $('error').textContent=data.active===0?(!$('websiteSelector').value?'Add a website to start monitoring.':'Monitoring paused.'):'Waiting for the first scheduled check.'
+  for(const key of ['statusdetail','sampledetail','oldest','newest','updated']) $(key).textContent='—'
+  for(const key of ['rate','state','median','p95','ringtext','successes','failures'])$(key).textContent='—'
+  for(const key of ['bars','chart','total','reading'])$(key).replaceChildren()
+  if(data.active===0) $('state').textContent='Paused'
+  historyTable();return
+ }
+ index=n-1
+ const latest=rows[index], stale=!demo&&Date.now()-latest.ts>data.interval*2500
+ const good=rows.filter(ok).map(r=>r.ms).sort((a,b)=>a-b),k=good.length
+ $('state').textContent=data.active===0?'Paused':stale?'Stale':ok(latest)?'Online':'Failed'
+ $('state').className=!stale&&ok(latest)?'ok':'bad'
+ $('state').closest('article').dataset.health=data.active===0?'paused':!stale&&ok(latest)?'healthy':'failed'
+ $('rate').textContent=(100*k/n).toFixed(1)+'%'
+ $('ringtext').textContent=$('rate').textContent
+ $('ring').style.setProperty('--percent',100*k/n+'%')
+ $('successes').textContent=k
+ $('failures').textContent=n-k
+ $('statusdetail').textContent=latest.status?'HTTP '+latest.status+' · '+clock(latest):'No HTTP response'
+ $('sampledetail').textContent=k+' of '+n+' checks successful'
+ $('updated').textContent='Last check · '+clock(latest)
+ $('oldest').textContent=clock(rows[0])
+ $('newest').textContent=clock(latest)
+ $('median').textContent=k?(good[Math.floor(k/2)]+good[Math.floor((k-1)/2)])/2+' ms':'—'
+ $('p95').textContent=k?good[Math.ceil(.95*k)-1]+' ms':'—'
+ $('bars').replaceChildren()
+ $('bars').style.gap=n>80?'0px':'3px'
+ rows.forEach((r,i)=>{
+  const bar=document.createElement('i')
+  if(!ok(r))bar.className='bad'
+  bar.title=clock(r)+' · '+(r.status||'No response')
+  bar.onclick=()=>{index=i;chart()}
+  $('bars').append(bar)
+ })
+ $('total').textContent=n+' checks · '+(n-k)+' failed'
+ chart();historyTable()
+}
+async function load() {
+    const selected = $('websiteSelector').value;
+    const seq = ++loadSequence;
+    try {
+        const endpoint = selected ? '/api?target=' + encodeURIComponent(selected) : '/api';
+        const result = await requestJSON(endpoint);
+        if (!Array.isArray(result.rows)) throw new Error('Invalid readings');
+        if (seq !== loadSequence || $('websiteSelector').value !== selected) return;
+        data = result;
+        $('error').textContent = '';
+        render();
+        void loadIncidents(selected,seq);
+    } catch (error) {
+        if (seq === loadSequence) $('error').textContent = error.message || 'Refresh failed.';
+    }
+}
+
+async function requestJSON(url, options) {
+    const response = await demoFetch(url, options);
+    const value = await response.json();
+    if (!response.ok) throw new Error(value.error || 'Request failed');
+    return value;
+}
+
+async function refreshNow() {
+    if (refreshing) return;
+    const selected = $('websiteSelector').value;
+    refreshing = true;
+    const button = $('refresh');
+    button.disabled = true;
+    button.setAttribute('aria-busy','true');
+    button.textContent = 'Checking…';
+    try {
+        const endpoint = '/api/refresh' + (selected ? '?target=' + encodeURIComponent(selected) : '');
+        await requestJSON(endpoint, {method:'POST'});
+        if ($('websiteSelector').value === selected) await load();
+        button.textContent = '✓ Checked';
+    } catch (error) {
+        $('error').textContent = error.message;
+        button.textContent = 'Retry';
+    } finally {
+        refreshing = false;
+        button.removeAttribute('aria-busy');
+        button.disabled = data?.active === 0;
+        setTimeout(() => { if (!refreshing) button.textContent = '↻ Refresh'; }, 1200);
+    }
+}
+$('chart').onpointermove=$('chart').onclick=e=>{
+ const box=$('chart').getBoundingClientRect()
+ const next=Math.max(0,Math.min(rows.length-1,Math.round((e.clientX-box.left-44)/(box.width-52)*(rows.length-1))))
+ if(rows.length&&next!==index){index=next;chart()}
+}
+$('chart').onkeydown=e=>{
+ if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+ e.preventDefault()
+ index=Math.max(0,Math.min(rows.length-1,index+(e.key==='ArrowRight'?1:-1)))
+ chart()
+}
+document.querySelectorAll('.sidebar nav a').forEach(a=>a.addEventListener('click',()=>{
+ document.querySelectorAll('.sidebar nav a').forEach(link=>link.classList.toggle('active',link===a))
+ if(a.id==='incidents'||a.id==='all-history'){
+  $('filter').value=a.id==='incidents'?'bad':'all'
+  limit=6;historyTable()
+ }
+}))
+$('theme').onclick=()=>{$('theme').textContent=document.body.classList.toggle('light')?'☾  Dark mode':'☀  Light mode'}
+$('filter').onchange=()=>{limit=6;historyTable()}
+$('more').onclick=()=>{limit+=12;historyTable()}
+$('refresh').onclick=refreshNow
+$('count').onchange=()=>{limit=6;render()}
+$('save').onclick=()=>{
+ const csv=['utc,http,duration_ms,success',...rows.map(r=>[new Date(r.ts).toISOString(),r.status,r.ms,ok(r)].join(','))].join('\r\n')
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}))
+ a.download=demo?'pulse-demo.csv':'pulse.csv';a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+window.onresize=chart
+setInterval(()=>{let changed=false;for(const site of demoSites)if(tick(site))changed=true;if(changed)load()},1000)
+const websiteModal = document.getElementById('websiteModal');
+
+document.getElementById('addWebsite').onclick = () => {
+    websiteModal.showModal();
+};
+
+document.getElementById('cancelWebsite').onclick = () => {
+    websiteModal.close();
+};
+
+document.getElementById('websiteForm').onsubmit = async (event) => {
+    event.preventDefault();
+
+    const name = document.getElementById('websiteName').value;
+    const url = document.getElementById('websiteUrl').value;
+
+    try {
+        const response = await demoFetch('/api/websites', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, url, interval_seconds: Number($('websiteInterval').value) })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert(data.error);
+            return;
+        }
+
+        // Select the newly registered demo website.
+
+        document.getElementById('websiteForm').reset();
+
+        websiteModal.close();
+
+        await loadWebsites(data.url);
+
+    } catch (error) {
+        alert(error.message || 'Unable to add demo website.');
+    }
+};
+
+async function loadWebsites(preferred) {
+    try {
+        const response = await demoFetch('/api/websites');
+
+        if (!response.ok) {
+            throw new Error('Unable to load websites');
+        }
+
+        const websites = await response.json();
+
+        const selector = document.getElementById('websiteSelector');
+        const selected = preferred || selector.value;
+
+        selector.innerHTML = '';
+
+        if(config.mode==='local') selector.add(new Option(config.defaultName||'Local Server', ''));
+        else if(!websites.length) selector.add(new Option('No websites yet',''));
+
+        websites.forEach(website => {
+            selector.add(
+                new Option(website.name + (website.active === 0 ? ' (paused)' : ''), website.url)
+            );
+        });
+
+        selector.value = selected;
+
+        if (selector.selectedIndex === -1) selector.selectedIndex = 0;
+        selector.dispatchEvent(new Event('change'));
+
+    } catch (error) {
+        console.error('Unable to load websites:', error);
+    }
+}
+
+configure().then(()=>{return loadWebsites()}).catch(e=>{$('error').textContent=e.message});
+$('websiteSelector').onchange = () => {
+    limit = 6;
+    data = {name: $('websiteSelector').selectedOptions[0]?.text || 'Loading…', interval:30, rows:[]};
+    render();
+    load();
+};
+document.getElementById('addWebsite').after(
+    document.querySelector('.website-dropdown')
+);
+</script>
+<script>
+(() => {
+  const selector = $('websiteSelector');
+  const button = $('websiteDropdownButton');
+  const menu = $('websiteDropdownMenu');
+  const add = $('addWebsite');
+  const pair = document.createElement('div');
+  pair.className = 'site-pair';
+  add.before(pair);
+  pair.append($('manageWebsites'), add, button.closest('.website-dropdown'));
+
+  function closeMenu() {
+    menu.hidden = true;
+    button.setAttribute('aria-expanded', 'false');
+  }
+
+  function syncLabel() {
+    const option = selector.selectedOptions[0];
+    if (!option) return;
+    $('selectedWebsiteName').textContent = option.text;
+    $('selectedWebsiteUrl').textContent = option.value || '—';
+    button.title = option.text + ' · ' + (option.value || '—');
+  }
+
+  function openMenu() {
+    menu.replaceChildren();
+    for (const option of selector.options) {
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'website-option';
+      item.classList.toggle('selected', option.selected);
+      item.setAttribute('aria-pressed', String(option.selected));
+      item.innerHTML = '<span class="website-info"><strong></strong><small></small></span>';
+      item.querySelector('strong').textContent = option.text;
+      item.querySelector('small').textContent = option.value || '—';
+      if (option.selected) item.append('✓');
+      item.onclick = () => {
+        selector.value = option.value;
+        closeMenu();
+        button.focus();
+        selector.dispatchEvent(new Event('change'));
+      };
+      menu.append(item);
+    }
+    menu.hidden = false;
+    button.setAttribute('aria-expanded', 'true');
+    menu.querySelector('.selected')?.focus();
+  }
+
+  button.onclick = () => menu.hidden ? openMenu() : closeMenu();
+  selector.addEventListener('change', syncLabel);
+  new MutationObserver(syncLabel).observe(selector, { childList: true });
+  syncLabel();
+
+  pair.onkeydown = event => {
+    if (event.target === add) return;
+    if (event.key === 'Escape') {
+      closeMenu();
+      button.focus();
+    }
+    if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+    event.preventDefault();
+    if (menu.hidden) return openMenu();
+    const items = [...menu.children];
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    items[(items.indexOf(document.activeElement) + step + items.length) % items.length]?.focus();
+  };
+
+  function outside(event) {
+    if (!button.parentElement.contains(event.target)) closeMenu();
+  }
+  document.addEventListener('pointerdown', outside);
+  document.addEventListener('focusin', outside);
+})();
+</script>
+<script>
+const manageModal = $('manageModal');
+$('manageWebsites').onclick = () => {
+    manageModal.showModal();
+    showWebsites();
+};
+$('closeManage').onclick = $('doneManage').onclick = () => manageModal.close();
+
+async function showWebsites() {
+    const list = $('manageList');
+    list.replaceChildren();
+    $('manageMessage').textContent = 'Loading websites…';
+    try {
+        const sites = await requestJSON('/api/websites');
+        $('manageMessage').textContent = sites.length ? '' : 'No registered websites yet.';
+        for (const site of sites) {
+            const row = document.createElement('div');
+            row.className = 'manage-item';
+            const name = document.createElement('strong');
+            name.textContent = site.name;
+            const address = document.createElement('small');
+            address.className = 'manage-url';
+            address.textContent = site.url;
+            const state = document.createElement('span');
+            state.className = 'manage-status' + (site.active ? '' : ' paused');
+            state.textContent = (site.active ? '● Active' : '○ Paused') + ' · Every ' + (site.interval_seconds >= 60 ? site.interval_seconds / 60 + ' min' : (site.interval_seconds || 30) + ' sec');
+            const tools = document.createElement('div');
+            tools.className = 'manage-tools';
+            const input = document.createElement('input');
+            input.value = site.name;
+            input.maxLength = 120;
+            input.setAttribute('aria-label', 'Name for ' + site.name);
+            const settings = document.createElement('div');
+            settings.className = 'manage-config';
+            const nameField = document.createElement('div');
+            const nameLabel = document.createElement('label');
+            input.id = 'manage-name-' + site.id;
+            nameLabel.htmlFor = input.id;
+            nameLabel.textContent = 'Website name';
+            nameField.append(nameLabel, input);
+            const intervalField = document.createElement('div');
+            intervalField.className = 'interval-field';
+            const intervalCaption = document.createElement('label');
+            const interval = document.createElement('select');
+            interval.id = 'manage-interval-' + site.id;
+            intervalCaption.htmlFor = interval.id;
+            intervalCaption.textContent = 'Monitoring interval';
+            for (const seconds of config.intervals) interval.add(new Option(intervalLabel(seconds),String(seconds)));
+            interval.value = String(site.interval_seconds || 30);
+            intervalField.append(intervalCaption, interval);
+            settings.append(nameField, intervalField);
+            function action(label, callback, cssClass='') {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = label;
+                b.className = cssClass;
+                b.onclick = async () => {
+                    for (const el of [input, interval, ...tools.children]) el.disabled = true;
+                    try { await callback(); }
+                    catch (e) { $('manageMessage').textContent = e.message; }
+                    finally { for (const el of [input, interval, ...tools.children]) el.disabled = false; }
+                };
+                tools.append(b);
+            }
+            const endpoint = '/api/websites/' + site.id;
+            async function change(method, body) {
+                await requestJSON(endpoint, {
+                    method, headers: {'Content-Type':'application/json'},
+                    ...(body ? {body:JSON.stringify(body)} : {})
+                });
+                await loadWebsites();
+                await load();
+                await showWebsites();
+            }
+            action('Save settings', () => change('PATCH',{name:input.value,interval_seconds:Number(interval.value)}));
+            action(site.active ? 'Pause' : 'Resume', () => change('PATCH',{active:site.active ? 0 : 1}));
+            action('Remove', async () => {
+                if (confirm('Remove ' + site.name + ' from monitoring?')) await change('DELETE');
+            }, 'remove');
+            row.append(name,address,state,settings,tools);
+            list.append(row);
+        }
+    } catch (e) { $('manageMessage').textContent = e.message; }
+}
+</script>
+
+<script>
+let knownAlerts=null;
+function elapsed(ms){
+ const seconds=Math.max(0,Math.floor(ms/1000));
+ const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60);
+ return (h?h+'h ':'')+(m?m+'m ':'')+seconds%60+'s';
+}
+const notifiable=!demo&&typeof Notification!=='undefined'&&window.isSecureContext;
+const notifyButton=$('enableNotifications');
+if(!notifiable){notifyButton.disabled=true;$('notificationInfo').textContent='Desktop alerts are disabled in this simulated demo.'}
+else{
+ const sync=()=>{notifyButton.textContent=Notification.permission==='granted'?'Desktop alerts enabled':'Enable desktop alerts';notifyButton.disabled=Notification.permission==='granted'||Notification.permission==='denied'};
+ sync();
+ notifyButton.onclick=async()=>{try{await Notification.requestPermission()}catch{}sync();$('notificationInfo').textContent=Notification.permission==='granted'?'Alerts appear while this dashboard is open.':'Desktop alerts were not enabled.'};
+}
+async function loadIncidents(selected,seq){
+ try{
+  const result=await requestJSON('/api/incidents'+(selected?'?target='+encodeURIComponent(selected):''));
+  if(seq!==loadSequence||$('websiteSelector').value!==selected)return;
+  const incidents=result.incidents,alerts=result.alerts;
+  $('alertPanel').hidden=alerts.length===0;
+  $('alertCount').textContent=alerts.length?'('+alerts.length+')':'';
+  $('alertTitle').textContent=alerts.length+' active incident'+(alerts.length===1?'':'s');
+  $('alertDetails').textContent=alerts.map(a=>a.name+' · '+(a.last_status?'HTTP '+a.last_status:'No response')).join('  /  ');
+  const link=$('alertPanel').querySelector('a');
+  link.onclick=()=>{if(alerts.length){const target=alerts[0].target;const selector=$('websiteSelector');const option=[...selector.options].find(o=>o.value===target||(!o.value&&config.defaultTarget===target));if(option){selector.value=option.value;selector.dispatchEvent(new Event('change'))}}};
+  const current=new Set(alerts.map(a=>a.id));
+  if(knownAlerts&&notifiable&&Notification.permission==='granted'){
+   for(const a of alerts)if(!knownAlerts.has(a.id)){
+    try{new Notification('Pulse · Website check failed',{body:a.name+' — '+(a.last_status?'HTTP '+a.last_status:'No response'),tag:'pulse-'+a.id})}catch{}
+   }
+  }
+  knownAlerts=current;
+  const list=$('incidentList');list.replaceChildren();
+  $('incidentEmpty').textContent=incidents.length?'':'No recorded incidents yet.';
+  for(const item of incidents){
+   const tr=list.insertRow();
+   const open=item.ended_at===null;
+   tr.insertCell().textContent=new Date(item.started_at).toLocaleString();
+   const chip=document.createElement('span');
+   chip.className='state-chip '+(open?'bad':item.end_reason==='recovered'?'ok':'');
+   chip.textContent=open?'Ongoing':item.end_reason==='recovered'?'Recovered':item.end_reason==='paused'?'Paused':'Removed';
+   tr.insertCell().append(chip);
+   tr.insertCell().textContent=item.last_status?'HTTP '+item.last_status:'No response';
+   tr.insertCell().textContent=elapsed((item.ended_at??Date.now())-item.started_at);
+   tr.insertCell().textContent=item.failed_checks;
+  }
+ }catch(e){if(seq===loadSequence)$('incidentEmpty').textContent='Unable to load incidents: '+e.message}
+}
+</script>
+</html>
